@@ -57,7 +57,7 @@ results/
 Open `notebooks/00_quickstart.ipynb` in Colab (`File > Open notebook > GitHub`), set `Runtime > Change runtime type > T4 GPU`, and run all. Or in any Colab cell:
 
 ```
-!git clone https://github.com/<OWNER>/cross-project-bug-triage.git
+!git clone https://github.com/suminong/cross-project-bug-triage.git
 %cd cross-project-bug-triage
 !pip -q install -e .
 !python scripts/run_baselines.py
