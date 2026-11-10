@@ -1,0 +1,20 @@
+# Data is downloaded by the code (data/gitbugs), never committed
+data/
+
+# Model checkpoints and caches
+models/
+checkpoints/
+*.pt
+*.safetensors
+.cache/
+
+# Python
+__pycache__/
+*.egg-info/
+.venv/
+venv/
+
+# Notebooks and editors
+.ipynb_checkpoints/
+.DS_Store
+.vscode/
