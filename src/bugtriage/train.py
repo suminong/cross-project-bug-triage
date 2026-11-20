@@ -39,14 +39,22 @@ def encode_train(model: SentenceTransformer, texts: list[str]) -> torch.Tensor:
     return F.normalize(model(feats)["sentence_embedding"], dim=-1)
 
 
-def contrastive_loss(a: torch.Tensor, p: torch.Tensor, scale: float = 20.0) -> torch.Tensor:
-    """Symmetric InfoNCE: row i should match column i; every other column is a negative."""
-    sims = scale * a @ p.T
+def contrastive_loss(a: torch.Tensor, p: torch.Tensor, h: torch.Tensor | None = None,
+                     scale: float = 20.0) -> torch.Tensor:
+    """Symmetric InfoNCE: row i should match column i; every other column is a negative.
+
+    With hard negatives h (one per pair, as in DPR), each query is also scored against every
+    hard negative in the batch; the reverse direction (positive -> query) is unchanged.
+    """
     labels = torch.arange(len(a), device=a.device)
-    return 0.5 * (F.cross_entropy(sims, labels) + F.cross_entropy(sims.T, labels))
+    sims = scale * a @ p.T
+    if h is None:
+        return 0.5 * (F.cross_entropy(sims, labels) + F.cross_entropy(sims.T, labels))
+    sims_q = scale * a @ torch.cat([p, h]).T
+    return 0.5 * (F.cross_entropy(sims_q, labels) + F.cross_entropy(sims.T, labels))
 
 
-def finetune(pairs: list[tuple[str, str]], base_model: str = DEFAULT_MODEL, epochs: int = 1,
+def finetune(pairs: list[tuple], base_model: str = DEFAULT_MODEL, epochs: int = 1,
              batch_size: int = 64, lr: float = 2e-5, seed: int = 42, max_len: int = 128,
              device: str | None = None, max_steps: int | None = None, log_every: int = 0):
     """Train a fresh copy of `base_model` on (query, duplicate) text pairs. Returns (model, losses)."""
@@ -71,7 +79,9 @@ def finetune(pairs: list[tuple[str, str]], base_model: str = DEFAULT_MODEL, epoc
             with torch.autocast(device_type="cuda", dtype=torch.float16, enabled=use_amp):
                 a = encode_train(model, [x[0] for x in batch])
                 p = encode_train(model, [x[1] for x in batch])
-            loss = contrastive_loss(a.float(), p.float())
+                # Items may be (query, positive) or (query, positive, hard_negative)
+                h = encode_train(model, [x[2] for x in batch]) if len(batch[0]) == 3 else None
+            loss = contrastive_loss(a.float(), p.float(), None if h is None else h.float())
             opt.zero_grad()
             scaler.scale(loss).backward()
             scaler.step(opt)

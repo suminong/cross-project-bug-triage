@@ -203,3 +203,79 @@ def train_pairs(project: Project, queries, mode: str = "summary+desc") -> list[t
     """(query text, gold text) pairs for contrastive training."""
     text = dict(zip(project.bugs["issue_id"], project.texts(mode)))
     return [(text[q], text[g]) for q in queries for g in project.gold[q]]
+
+
+# ---------------------------------------------------------------- cluster leakage
+
+def cluster_ids(project: Project) -> dict[int, int]:
+    """Map each report in a usable duplicate pair to a cluster id (connected components, union-find).
+
+    Duplicates chain (A-B, B-C), so two pairs can share a cluster without sharing a report.
+    """
+    parent: dict[int, int] = {}
+
+    def find(x: int) -> int:
+        parent.setdefault(x, x)
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    for a, b in project.pairs.loc[project.pairs["usable"], ["a", "b"]].values:
+        parent[find(int(a))] = find(int(b))
+    return {x: find(x) for x in parent}
+
+
+def leakage_table(project: Project, train_queries, eval_queries) -> pd.DataFrame:
+    """Flag evaluation queries that are indirectly exposed during training.
+
+    gold_in_train: at least one gold report of the query appears in a training pair.
+    cluster_in_train: the query's duplicate cluster contains any report from a training pair.
+    The query itself can never appear in training under the temporal split; this is asserted.
+    """
+    seen = set(train_queries)
+    for q in train_queries:
+        seen |= project.gold[q]
+    cid = cluster_ids(project)
+    train_clusters = {cid[x] for x in seen if x in cid}
+    rows = []
+    for q in eval_queries:
+        assert q not in seen, f"query {q} appears in a training pair"
+        rows.append(dict(query=int(q),
+                         gold_in_train=bool(project.gold[q] & seen),
+                         cluster_in_train=cid.get(int(q)) in train_clusters))
+    return pd.DataFrame(rows)
+
+
+def train_triples_bm25(project: Project, queries, mode: str = "summary+desc",
+                       mine_mode: str = "summary") -> list[tuple[str, str, str]]:
+    """(query, gold, hard negative) triples with the hard negative mined by BM25.
+
+    For each training query, the hard negative is the highest-ranked BM25 result that was filed
+    before the query and is not in the query's duplicate cluster (so it is not a hidden duplicate).
+    Mining uses summaries only by default: with descriptions, BM25 often matches shared template
+    text (e.g. Firefox's "User Agent: Mozilla/5.0 ..." line) instead of the bug itself.
+    """
+    from .eval import BM25   # local import avoids a circular import
+
+    texts = project.texts(mode)
+    bm25 = BM25(project.texts(mine_mode))
+    ids = project.bugs["issue_id"].values
+    pos = pd.Series(np.arange(len(ids)), index=ids)
+    ts = project.created_ns()
+    cid = cluster_ids(project)
+    # Reports outside any duplicate cluster get a unique negative id so they never match
+    cl = np.array([cid.get(int(x), -1 - i) for i, x in enumerate(ids)])
+    triples = []
+    for q in queries:
+        qp = pos.loc[q]
+        scores = bm25([qp])[0]
+        scores[ts >= ts[qp]] = -np.inf          # only reports filed before the query
+        scores[cl == cl[qp]] = -np.inf           # never a known duplicate of the query
+        scores[qp] = -np.inf
+        neg = int(np.argmax(scores))
+        if not np.isfinite(scores[neg]):
+            continue
+        for g in project.gold[q]:
+            triples.append((texts[qp], texts[pos.loc[g]], texts[neg]))
+    return triples

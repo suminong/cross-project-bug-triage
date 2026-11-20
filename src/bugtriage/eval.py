@@ -93,3 +93,16 @@ def encode(model, texts: list[str], batch_size: int = 256) -> torch.Tensor:
 
 def dense_scorer(E: torch.Tensor):
     return lambda qpos: (E[torch.as_tensor(qpos, device=E.device)] @ E.T).cpu().numpy()
+
+
+def flips(r_before: pd.Series, r_after: pd.Series, k: int = 10) -> dict:
+    """Count queries whose top-k hit status changed between two models on the same queries.
+
+    A Recall@k change of a few points on ~250 queries is only a handful of queries; this
+    makes that visible (gained = miss -> hit, lost = hit -> miss).
+    """
+    common = r_before.index.intersection(r_after.index)
+    hb = r_before.loc[common].values <= k
+    ha = r_after.loc[common].values <= k
+    return dict(n=int(len(common)), gained=int((~hb & ha).sum()), lost=int((hb & ~ha).sum()),
+                net=int((~hb & ha).sum() - (hb & ~ha).sum()))
