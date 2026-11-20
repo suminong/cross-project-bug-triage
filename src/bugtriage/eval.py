@@ -95,6 +95,31 @@ def dense_scorer(E: torch.Tensor):
     return lambda qpos: (E[torch.as_tensor(qpos, device=E.device)] @ E.T).cpu().numpy()
 
 
+def cluster_paired_boot(r_before: pd.Series, r_after: pd.Series, groups, k: int = 10,
+                        B: int = 2000, seed: int = 42) -> dict:
+    """Change in Recall@k with a 95% paired bootstrap CI that resamples duplicate clusters.
+
+    Queries in one duplicate cluster (e.g. many reports of the same regression) are not
+    independent, so a per-query bootstrap gives CIs that are too narrow. Here whole clusters
+    are drawn with replacement and the gain is the mean over all queries in the drawn clusters.
+    `groups` maps query issue_id -> cluster id; a query missing from it is its own cluster.
+    """
+    common = r_before.index.intersection(r_after.index)
+    diff = ((r_after.loc[common].values <= k).astype(np.float64)
+            - (r_before.loc[common].values <= k).astype(np.float64))
+    g = pd.Series([groups.get(int(q), ("solo", int(q))) for q in common])
+    codes, _ = pd.factorize(g)
+    n_clusters = int(codes.max()) + 1
+    # Per-cluster sums and sizes, so each bootstrap draw is a weighted mean over clusters
+    sums = np.bincount(codes, weights=diff, minlength=n_clusters)
+    sizes = np.bincount(codes, minlength=n_clusters).astype(np.float64)
+    idx = np.random.default_rng(seed).integers(0, n_clusters, size=(B, n_clusters))
+    m = sums[idx].sum(axis=1) / sizes[idx].sum(axis=1)
+    lo, hi = np.percentile(m, [2.5, 97.5])
+    return dict(gain=float(diff.mean()), lo=float(lo), hi=float(hi),
+                n=int(len(common)), n_clusters=n_clusters, max_cluster=int(sizes.max()))
+
+
 def flips(r_before: pd.Series, r_after: pd.Series, k: int = 10) -> dict:
     """Count queries whose top-k hit status changed between two models on the same queries.
 
