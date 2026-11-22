@@ -105,9 +105,21 @@ def cluster_paired_boot(r_before: pd.Series, r_after: pd.Series, groups, k: int 
     `groups` maps query issue_id -> cluster id; a query missing from it is its own cluster.
     """
     common = r_before.index.intersection(r_after.index)
-    diff = ((r_after.loc[common].values <= k).astype(np.float64)
-            - (r_before.loc[common].values <= k).astype(np.float64))
-    g = pd.Series([groups.get(int(q), ("solo", int(q))) for q in common])
+    diff = ((r_after.loc[common] <= k).astype(np.float64)
+            - (r_before.loc[common] <= k).astype(np.float64))
+    out = cluster_boot_mean(diff, groups, B=B, seed=seed)
+    out["gain"] = out.pop("mean")
+    return out
+
+
+def cluster_boot_mean(values: pd.Series, groups, B: int = 2000, seed: int = 42) -> dict:
+    """Mean of per-query values (indexed by query issue_id) with a 95% cluster bootstrap CI.
+
+    Whole duplicate clusters are drawn with replacement; `groups` maps query -> cluster id and a
+    query missing from it is its own cluster.
+    """
+    diff = values.values.astype(np.float64)
+    g = pd.Series([groups.get(int(q), ("solo", int(q))) for q in values.index])
     codes, _ = pd.factorize(g)
     n_clusters = int(codes.max()) + 1
     # Per-cluster sums and sizes, so each bootstrap draw is a weighted mean over clusters
@@ -116,8 +128,8 @@ def cluster_paired_boot(r_before: pd.Series, r_after: pd.Series, groups, k: int 
     idx = np.random.default_rng(seed).integers(0, n_clusters, size=(B, n_clusters))
     m = sums[idx].sum(axis=1) / sizes[idx].sum(axis=1)
     lo, hi = np.percentile(m, [2.5, 97.5])
-    return dict(gain=float(diff.mean()), lo=float(lo), hi=float(hi),
-                n=int(len(common)), n_clusters=n_clusters, max_cluster=int(sizes.max()))
+    return {"mean": float(diff.mean()), "lo": float(lo), "hi": float(hi),
+            "n": int(len(diff)), "n_clusters": n_clusters, "max_cluster": int(sizes.max())}
 
 
 def flips(r_before: pd.Series, r_after: pd.Series, k: int = 10) -> dict:
