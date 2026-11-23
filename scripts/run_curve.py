@@ -18,6 +18,9 @@ Examples (Colab or a GCP T4, about 30-40 min per source project for 3 seeds):
     # Reverse direction: train on Thunderbird, Firefox becomes an unseen target
     python scripts/run_curve.py --train-project thunderbird --targets firefox spark vscode \
         --epochs 1 2 4 8 16 --seeds 42 43 44 --out results/curve_reverse.csv
+    # Tracker-diverse multi-source: Firefox (Bugzilla) + Spark (Jira), Spark upsampled to Firefox's size
+    python scripts/run_curve.py --train-project firefox spark --balance --targets vscode thunderbird cassandra \
+        --epochs 1 2 4 8 16 --seeds 42 43 44 --out results/curve_ff_spark_bal.csv --resume
     # Multi-source: train on Firefox + Thunderbird together, resumable, backed up to a bucket
     python scripts/run_curve.py --train-project firefox thunderbird --targets spark vscode \
         --epochs 1 2 4 8 16 --seeds 42 43 44 --out results/curve_multisource.csv \
@@ -29,6 +32,7 @@ import subprocess
 import time
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import torch
 
@@ -73,6 +77,8 @@ def main():
     ap.add_argument("--max-queries", type=int, default=1000)
     ap.add_argument("--hard-negatives", action="store_true",
                     help="add one BM25-mined hard negative per training pair (same project, filed earlier, not a duplicate)")
+    ap.add_argument("--balance", action="store_true",
+                    help="with several sources, upsample each source's pairs (with replacement) to the largest source's count")
     ap.add_argument("--resume", action="store_true",
                     help="keep existing outputs and skip (seed, epochs) runs already in them")
     ap.add_argument("--gcs", default=None, help="Cloud Storage folder to copy outputs to, e.g. gs://bucket/results")
@@ -100,13 +106,14 @@ def main():
 
     # Pool training data over sources; each source keeps its own dev and locked test split
     pairs, queries, leaked, leak_tables = [], {}, {}, []
+    per_source = {}
     for s in srcs:
         train_q, dev_q, test_q = temporal_split(projects[s])
         if args.hard_negatives:
             p = train_triples_bm25(projects[s], train_q, args.text_mode)
         else:
             p = train_pairs(projects[s], train_q, args.text_mode)
-        pairs += p
+        per_source[s] = p
         queries[s] = sample_queries(projects[s], args.max_queries, subset=dev_q)
         assert not (set(queries[s]) & set(test_q)), f"{s}: locked test queries leaked into evaluation"
         leak = leakage_table(projects[s], train_q, queries[s]).assign(project=s)
@@ -116,6 +123,16 @@ def main():
               f"{len(p)} {'triples (BM25 hard negatives)' if args.hard_negatives else 'pairs'}; "
               f"{len(leaked[s])}/{len(leak)} dev queries have a gold report inside a training pair "
               f"({leak['cluster_in_train'].sum()} share a duplicate cluster with training)")
+    # Optionally balance sources so a small project is not drowned out by a large one
+    target_n = max(len(p) for p in per_source.values())
+    rng = np.random.default_rng(0)
+    for s, p in per_source.items():
+        if args.balance and len(p) < target_n:
+            extra = rng.choice(len(p), size=target_n - len(p), replace=True)
+            p = p + [p[i] for i in extra]
+            print(f"{s}: upsampled to {len(p)} training items (--balance)")
+        pairs += p
+    print(f"pooled training items: {len(pairs)}")
     for n in names:
         if n not in srcs:
             queries[n] = sample_queries(projects[n], args.max_queries)
