@@ -1,0 +1,16 @@
+run,seed,target,src_epoch,gain_src_selected,oracle_epoch,gain_oracle,gain_shortest,regret
+curve_v2,42,spark,16,0.0506,2,0.0739,0.0584,0.0233
+curve_v2,42,thunderbird,16,0.111,8,0.111,0.087,0.0
+curve_v2,42,vscode,16,0.0704,8,0.0901,0.0845,0.0197
+curve_v2,43,spark,16,0.0428,2,0.0623,0.0584,0.0195
+curve_v2,43,thunderbird,16,0.113,8,0.117,0.084,0.004
+curve_v2,43,vscode,16,0.0789,4,0.0873,0.0789,0.0084
+curve_v2,44,spark,16,0.0428,2,0.0661,0.0545,0.0233
+curve_v2,44,thunderbird,16,0.109,16,0.109,0.088,0.0
+curve_v2,44,vscode,16,0.0732,2,0.093,0.0873,0.0198
+curve_mpnet,42,spark,16,0.0428,2,0.07,0.0545,0.0272
+curve_mpnet,42,thunderbird,16,0.096,4,0.116,0.098,0.02
+curve_mpnet,42,vscode,16,0.0225,1,0.0479,0.0479,0.0254
+curve_mpnet,43,spark,4,0.0584,2,0.0778,0.0739,0.0194
+curve_mpnet,43,thunderbird,4,0.113,4,0.113,0.103,0.0
+curve_mpnet,43,vscode,4,0.0451,1,0.0479,0.0479,0.0028
