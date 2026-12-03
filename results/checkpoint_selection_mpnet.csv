@@ -11,6 +11,9 @@ curve_v2,44,vscode,16,0.0732,2,0.093,0.0873,0.0198
 curve_mpnet,42,spark,16,0.0428,2,0.07,0.0545,0.0272
 curve_mpnet,42,thunderbird,16,0.096,4,0.116,0.098,0.02
 curve_mpnet,42,vscode,16,0.0225,1,0.0479,0.0479,0.0254
-curve_mpnet,43,spark,4,0.0584,2,0.0778,0.0739,0.0194
-curve_mpnet,43,thunderbird,4,0.113,4,0.113,0.103,0.0
-curve_mpnet,43,vscode,4,0.0451,1,0.0479,0.0479,0.0028
+curve_mpnet,43,spark,16,0.0311,2,0.0778,0.0739,0.0467
+curve_mpnet,43,thunderbird,16,0.078,4,0.113,0.103,0.035
+curve_mpnet,43,vscode,16,0.0141,1,0.0479,0.0479,0.0338
+curve_mpnet,44,spark,16,0.0389,2,0.0778,0.0623,0.0389
+curve_mpnet,44,thunderbird,16,0.077,4,0.107,0.096,0.03
+curve_mpnet,44,vscode,16,0.0056,1,0.0507,0.0507,0.0451
