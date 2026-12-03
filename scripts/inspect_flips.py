@@ -8,6 +8,8 @@ Example:
     !python scripts/inspect_flips.py results/curve_ranks.csv --project vscode --epochs 16 --seed 42
     !python scripts/inspect_flips.py results/curve_ranks.csv --project firefox --epochs 16 --seed 42 \
         --leakage results/curve_leakage.csv
+    # Error analysis: 50 VS Code queries the fine-tuned model still misses
+    !python scripts/inspect_flips.py results/curve_v2_ranks.csv --project vscode --epochs 1 --seed 42 --failures 50
 """
 
 import argparse
@@ -28,6 +30,8 @@ def main():
     ap.add_argument("--k", type=int, default=10)
     ap.add_argument("--leakage", default=None, help="curve_leakage.csv, to mark source-dev queries seen in training")
     ap.add_argument("--chars", type=int, default=140, help="characters of each summary to print")
+    ap.add_argument("--failures", type=int, default=0,
+                    help="instead of flips, sample this many queries the fine-tuned model still misses (rank > k)")
     ap.add_argument("--out", default=None, help="CSV for manual labeling (default: next to ranks_csv)")
     args = ap.parse_args()
 
@@ -56,6 +60,22 @@ def main():
     t["gold_id"] = [min(p.gold[q]) for q in t.index]
     t["gold_summary"] = [b.loc[g, "summary"][:args.chars] for g in t["gold_id"]]
     t["label"] = ""   # fill in by hand: e.g. paraphrase, template text, very short, error log, wrong gold
+
+    if args.failures:
+        # Error analysis: queries still outside the top k after fine-tuning, a fixed random sample
+        miss = t[~hit1]
+        sub = miss.sample(n=min(args.failures, len(miss)), random_state=0).sort_values("rank_finetuned")
+        print(f"{args.project}, {args.epochs} epochs, seed {args.seed}: {len(miss)} of {len(t)} queries still miss "
+              f"the top {args.k}; showing {len(sub)}")
+        for q, r in sub.iterrows():
+            print(f"- query {q}: rank {r['rank_zero_shot']} -> {r['rank_finetuned']}")
+            print(f"    NEW : {r['query_summary']}")
+            print(f"    GOLD: {r['gold_summary']}")
+        out = Path(args.out) if args.out else Path(args.ranks_csv).with_name(
+            f"failures_{args.project}_e{args.epochs}_s{args.seed}.csv")
+        sub.reset_index(names="query").to_csv(out, index=False)
+        print(f"\nsaved {out} (fill the 'label' column by hand for the error analysis)")
+        return
 
     flips = t[t["change"] != "same"].sort_values(["change", "rank_finetuned"])
     n = len(t)
