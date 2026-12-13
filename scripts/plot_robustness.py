@@ -53,7 +53,7 @@ def panel(ax, agg: pd.DataFrame, title: str, letter: str, ymax: float):
         label = NAMES.get(name, name)
         ends.append((float(t["gain"].iloc[-1]), label, c, src))
     # Direct labels at the right end of each line, nudged apart when they would touch
-    ys = spread([e[0] for e in ends], min_gap=0.012)
+    ys = spread([e[0] for e in ends], min_gap=0.017)
     for (y0, label, c, src), y in zip(ends, ys):
         ax.text(xs_all[-1] * 1.18, y, label, color=c, va="center", fontsize=7.5,
                 fontweight="bold" if src else "normal")
@@ -77,14 +77,16 @@ def main():
     ap.add_argument("--out", default="fig_robust.png")
     args = ap.parse_args()
 
-    plt.rcParams.update({"font.size": 8, "axes.labelsize": 8, "xtick.labelsize": 7, "ytick.labelsize": 7,
+    # Arial or Helvetica where installed (as on macOS), else matplotlib's default sans-serif
+    plt.rcParams.update({"font.family": "sans-serif", "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"],
+                         "font.size": 8, "axes.labelsize": 8, "xtick.labelsize": 7, "ytick.labelsize": 7,
                          "savefig.dpi": 400, "savefig.bbox": "tight"})
     a, b = curves(args.reverse_csv), curves(args.mpnet_csv)
     ymax = max(a["hi"].max(), b["hi"].max()) + 0.02
     # 5.5 in is the NeurIPS text width; right margin leaves room for the line labels
     fig, axes = plt.subplots(1, 2, figsize=(5.0, 2.3), sharey=True)
-    panel(axes[0], a, "Thunderbird as source: same pattern", "a", ymax)
-    panel(axes[1], b, "MPNet: even Thunderbird peaks at E = 4", "b", ymax)
+    panel(axes[0], a, "Reverse: same pattern", "a", ymax)
+    panel(axes[1], b, "MPNet: Thunderbird peaks at E = 4", "b", ymax)
     axes[0].set_ylabel("Recall@10 gain over zero-shot")
     fig.subplots_adjust(wspace=0.58)
     fig.savefig(args.out)
