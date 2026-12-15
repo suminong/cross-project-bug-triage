@@ -21,6 +21,9 @@ Examples (Colab or a GCP T4, about 30-40 min per source project for 3 seeds):
     # Tracker-diverse multi-source: Firefox (Bugzilla) + Spark (Jira), Spark upsampled to Firefox's size
     python scripts/run_curve.py --train-project firefox spark --balance --targets vscode thunderbird cassandra \
         --epochs 1 2 4 8 16 --seeds 42 43 44 --out results/curve_ff_spark_bal.csv --resume
+    # Template ablation: Firefox training text without its report-template lines
+    python scripts/run_curve.py --strip-templates --epochs 1 2 4 8 16 --seeds 42 43 44 \
+        --out results/curve_notemplate.csv --resume
     # Multi-source: train on Firefox + Thunderbird together, resumable, backed up to a bucket
     python scripts/run_curve.py --train-project firefox thunderbird --targets spark vscode \
         --epochs 1 2 4 8 16 --seeds 42 43 44 --out results/curve_multisource.csv \
@@ -36,7 +39,8 @@ import numpy as np
 import pandas as pd
 import torch
 
-from bugtriage.data import leakage_table, load_all, sample_queries, temporal_split, train_pairs, train_triples_bm25
+from bugtriage.data import (leakage_table, load_all, sample_queries, template_lines, temporal_split, texts_without_templates,
+                            train_pairs, train_triples_bm25)
 from bugtriage.eval import boot_ci, dense_scorer, encode, evaluate_ranks, flips, paired_boot
 from bugtriage.train import DEFAULT_MODEL, finetune, load_model
 
@@ -77,6 +81,9 @@ def main():
     ap.add_argument("--max-queries", type=int, default=1000)
     ap.add_argument("--hard-negatives", action="store_true",
                     help="add one BM25-mined hard negative per training pair (same project, filed earlier, not a duplicate)")
+    ap.add_argument("--strip-templates", action="store_true",
+                    help="remove each source's template lines (repeated in >= 1%% of its reports) from its training "
+                         "text only; evaluation text is unchanged")
     ap.add_argument("--balance", action="store_true",
                     help="with several sources, upsample each source's pairs (with replacement) to the largest source's count")
     ap.add_argument("--resume", action="store_true",
@@ -109,8 +116,17 @@ def main():
     per_source = {}
     for s in srcs:
         train_q, dev_q, test_q = temporal_split(projects[s])
+        if args.hard_negatives and args.strip_templates:
+            raise SystemExit("--strip-templates is not combined with --hard-negatives")
         if args.hard_negatives:
             p = train_triples_bm25(projects[s], train_q, args.text_mode)
+        elif args.strip_templates:
+            tmpl = template_lines(projects[s].bugs)
+            stripped = texts_without_templates(projects[s].bugs, tmpl)
+            before = projects[s].texts(args.text_mode)
+            changed = sum(a != b for a, b in zip(before, stripped))
+            print(f"{s}: {len(tmpl)} template lines removed from training text; {changed}/{len(before)} reports changed")
+            p = train_pairs(projects[s], train_q, args.text_mode, texts=stripped)
         else:
             p = train_pairs(projects[s], train_q, args.text_mode)
         per_source[s] = p

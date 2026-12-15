@@ -11,6 +11,7 @@ from __future__ import annotations
 import ast
 import re
 import subprocess
+from collections import Counter
 import zipfile
 from dataclasses import dataclass
 from pathlib import Path
@@ -199,10 +200,35 @@ def sample_queries(project: Project, max_queries: int | None = 1000, subset=None
     return qs
 
 
-def train_pairs(project: Project, queries, mode: str = "summary+desc") -> list[tuple[str, str]]:
-    """(query text, gold text) pairs for contrastive training."""
-    text = dict(zip(project.bugs["issue_id"], project.texts(mode)))
+def train_pairs(project: Project, queries, mode: str = "summary+desc",
+                texts: list[str] | None = None) -> list[tuple[str, str]]:
+    """(query text, gold text) pairs for contrastive training; `texts` overrides project.texts(mode)."""
+    text = dict(zip(project.bugs["issue_id"], texts if texts is not None else project.texts(mode)))
     return [(text[q], text[g]) for q in queries for g in project.gold[q]]
+
+
+def _norm_line(line: str) -> str:
+    """Lowercase, numbers masked (versions, dates), so template lines match across reports."""
+    return re.sub(r"\d+", "0", line.strip().lower())
+
+
+def template_lines(bugs: pd.DataFrame, min_frac: float = 0.01, desc_chars: int = 600) -> set[str]:
+    """Description lines (as the model reads them) repeated in at least min_frac of a project's reports."""
+    df = Counter()
+    for d in bugs["description"]:
+        df.update({_norm_line(ln) for ln in d[:desc_chars].splitlines() if len(ln.strip()) >= 10})
+    min_count = max(2, int(min_frac * len(bugs)))
+    return {ln for ln, c in df.items() if c >= min_count}
+
+
+def texts_without_templates(bugs: pd.DataFrame, templates: set[str], desc_chars: int = 600) -> list[str]:
+    """Model input text with template lines removed from the description before truncation,
+    so the freed characters are filled with the report's own text."""
+    out = []
+    for summary, d in zip(bugs["summary"], bugs["description"]):
+        kept = "\n".join(ln for ln in d.splitlines() if _norm_line(ln) not in templates)
+        out.append(summary + ". " + kept[:desc_chars])
+    return out
 
 
 # ---------------------------------------------------------------- cluster leakage
