@@ -1,51 +1,51 @@
-query,rank_zero_shot,rank_finetuned,change,gold_in_train,query_summary,gold_id,gold_summary,label
-131112,8,11,lost,False,Context Menu 'Open in Integrated terminal' not honouring default profile of git bash and instead opens in powershell,121722,"Terminal profiles do not appear in the menu, ""Select Default Profile"" does nothing",
-166499,70,14,same,False,Trying to collapse search file results is throwing an exception,163599,Search Tree - uncollapsed nodes that are out of viewport can cause collapse action to fail,
-144608,7,14,lost,False,Secondary button styles missing in Light HC,143981,High Contrast Light Theme needs outline on some buttons,
-192627,19,16,same,False,Port forwarding for remote-ssh doesn't notice closed socket on server side,192521,Regression: Port forwarding fails while working with remote SSH,
-167643,17,17,same,False,Setting icon and color in createTerminal API no longer works correctly,165407,createTerminal with customization not working properly,
-117837,43,17,same,False,Terminal bugs,116610,Console prompt is not displayed after opening the terminal,
-112759,16,17,same,False,High memory usage on local machine when flushing a large number of characters to screen,111562,Memory leak in terminal support,
-122595,20,19,same,False,Pressing enter in the outline on a notebook doesn't navigate to the selected cell,122480,Native Notebooks - Outline Broken,
-119657,51,22,same,False,Drag and drop Notebook cells broken,119604,Screen cheese when doing drag & drop at the top,
-157546,2,22,lost,False,Shell integration: bash and zsh don't serialize \n and ; characters,155529,zsh shell integration isn't respecting new lines when continuations are used,
-173315,12,24,same,False,Source Control Broken and other things 1.75,173226,VS Code not detecting git repository after update,
-173831,15,24,same,False,Scanning folder for git repositories,173226,VS Code not detecting git repository after update,
-197202,130,31,same,False,Generate Commit Message hides characters behind it,195773,[Bug] Sparkle icon appearing very close to commit text,
-161212,41,31,same,False,Cannot open terminal after using the `code-insiders` command to open a folder,160889,Terminal disappears immediately on new VSCode window that was opened by other vscode window,
-176670,30,32,same,False,Error message complaining about build task,157756,Creating and running a shell task results in errors in output,
-143012,11,38,same,False,Sometimes command decorations are not aligned,142873,width of decoration is half sized on first render ,
-111148,24,38,same,False,Can't accept suggestion with tab,111119,Tab completion not working,
-121685,239,49,same,False,"Terminal doesn't work (insiders, vscode remote Mac to Windows)",121665,Latest insider build breaks the ionide extension's terminal integration.,
-121044,51,55,same,False,MacOS Big Sur + oh my zsh + powerline fonts + visual studio code (vscode) terminal settings,120129,Terminal webgl renderer oh-my-posh prompt issues ,
-168305,1999,64,same,False,"Command ""Terminal: Clear"" and Ctrl+Left make cursur jump to bottom",75141,"""Terminal: Clear"" not working as desired",
-110070,15,67,same,False,Integrated terminal hangs whole window if big strings are printed in one go,108317,Freeze and 100% CPU after doing cat binary file in the terminal,
-165115,64,70,same,False,Cannot sign in - Error: Unable to parse decrypted password,130893,error logging in 'writing login information to the keychain failed with error 'not enough memory resources are available to process this com,
-116264,137,75,same,False,Snippets Disable/Enable Functionality (without jumping on each event),109969,Quick input reset scroll position,
-185369,63,76,same,False,Delayed pty host startup can cause terminal service connection state to stay connecting,185365,toggleTerminal may not focus terminal anymore,
-174256,133,98,same,False,"@link generates a Windows format path, then displays an error message, when in Dev Containers",162507,Local JSDoc links within remote sources are opened within the context of the host system,
-193161,142,104,same,False,search.action.openEditor show error result,192113,Duplicate Lines In Search Editor,
-129729,119,107,same,False,Do not seem to get any intellisense for profiles on linux,129648,Intellisense for 'workbench.action.terminal.newWithProfile' is missing javascript debugger,
-136366,261,110,same,False,Improve the User Experience of the SCM during refresh ,136049,"Git status indicators disappear briefly, e.g., when staging a file",
-178760,513,151,same,False,Shortcut 'Focus Next/Prev Terminal Group' not work after 'Move Terminal Into Panel',173240,"Terminals moved from an editor to the panel don't update ""terminalEditorFocus""",
-168292,197,345,same,False,"When pulling new changes, the refresh icon on taskbar does not rotate",168216,[insiders] Git Sync Button at the bottom of the screen does not animate when clicked to sync changes,
-200469,3792,359,same,False,Aux Window: Full screen Terminal Window Input Lag,199762,Aux window: Copied terminal breaks when moved back to main window,
-158814,1022,376,same,False,announce what is in the input box,101183,Edit field in quick picker is inaccessible to screen readers,
-132173,378,609,same,False,"v1.60: ""Auto language select"" feature sets ""CoffeeScript"" language in ""Git commit"" files",132001,.env file is being recognized as a Python file instead of an Environment file even after manually setting it,
-150097,840,729,same,False,"GitLab ""Open in VSCode (SSH)"" no longer functional",149754,Cloning via `vscode://` no longer works with SSH in 1.67,
-123272,6364,748,same,False,Notebook screen cheese,123217,Markdown cells overlapping with content,
-195584,1023,769,same,False,Internal rewrite of task definition causes task error,176670,Error message complaining about build task,
-168511,656,822,same,False,Same named npm scripts in different folders of the same workspace won't run,168378,Restart running task not working - Prevented duplicate task from running,
-142685,2229,865,same,False,Windows: protocol handler opens a new window and not existing window,142666,OAuth flow is broken,
-187628,2033,956,same,False,Auto-generated tasks.json uses incorrect path separator for Linux containers on Windows environment,176155,vscode's some Predefined variables work in wrong way,
-115247,274,988,same,False,getCachedChannel blocks workspace reloading for seconds,105446,Integrated Terminal Lags Intermittently ,
-113422,669,1223,same,False,Focus lost in git integration panel,112621,Source Control input box is frozen when typing CJK characters,
-155973,2662,1920,same,False,Fetching build tasks forever after reload,150055,task running animation spins forever,
-149818,8442,2959,same,False,New File/Folder Input is not active after creation while coming from another input in another app,143968,Unable to rename/create a file when window has no focus.,
-209755,4150,3228,same,False,outline feature error,208923,Outline trying to reveal activeEntry when entry is filtered out,
-198174,4268,4169,same,False,Search input box validation message positioned in correctly,197987,Context view sometimes appear in top left corner,
-117282,8978,6703,same,False,Repeat text in Explorer above Folder and Repo buttons,117237,Repeated messages: No source control provider registered,
-136837,5891,7912,same,False,Git operation hangs due to empty string in $GIT_ASKPASS,136788,Synchronizing changes stays in a loop,
-201271,6440,10160,same,False,"Sometimes the code changes not visible on the git icon , unless I restart my vs code.",200636,Incoming/Outgoing section fails for long branch name,
-136958,12809,14097,same,False,Hovering over disabled menu item doesn't keep the menu alive,134701,Chinese characters are duplicated in the pwsh terminal under vscode,
-130647,17525,14290,same,False,the font of code in notebook-markdown,130617,Undo doesn't work in notebook cell,
+query;rank_zero_shot;rank_finetuned;change;gold_in_train;query_summary;gold_id;gold_summary;label
+131112;8;11;lost;False;Context Menu 'Open in Integrated terminal' not honouring default profile of git bash and instead opens in powershell;121722;"Terminal profiles do not appear in the menu, ""Select Default Profile"" does nothing";Same cause, different symptom
+166499;70;14;same;False;Trying to collapse search file results is throwing an exception;163599;Search Tree - uncollapsed nodes that are out of viewport can cause collapse action to fail;Paraphrase
+144608;7;14;lost;False;Secondary button styles missing in Light HC;143981;High Contrast Light Theme needs outline on some buttons;Paraphrase
+192627;19;16;same;False;Port forwarding for remote-ssh doesn't notice closed socket on server side;192521;Regression: Port forwarding fails while working with remote SSH;Paraphrase
+167643;17;17;same;False;Setting icon and color in createTerminal API no longer works correctly;165407;createTerminal with customization not working properly;Paraphrase
+117837;43;17;same;False;Terminal bugs;116610;Console prompt is not displayed after opening the terminal;Vague
+112759;16;17;same;False;High memory usage on local machine when flushing a large number of characters to screen;111562;Memory leak in terminal support;Paraphrase
+122595;20;19;same;False;Pressing enter in the outline on a notebook doesn't navigate to the selected cell;122480;Native Notebooks - Outline Broken;Vague
+119657;51;22;same;False;Drag and drop Notebook cells broken;119604;Screen cheese when doing drag & drop at the top;Paraphrase
+157546;2;22;lost;False;"Shell integration: bash and zsh don't serialize \n and ; characters";155529;zsh shell integration isn't respecting new lines when continuations are used;Paraphrase
+173315;12;24;same;False;Source Control Broken and other things 1.75;173226;VS Code not detecting git repository after update;Vague
+173831;15;24;same;False;Scanning folder for git repositories;173226;VS Code not detecting git repository after update;Vague
+197202;130;31;same;False;Generate Commit Message hides characters behind it;195773;[Bug] Sparkle icon appearing very close to commit text;Same cause, different symptom
+161212;41;31;same;False;Cannot open terminal after using the `code-insiders` command to open a folder;160889;Terminal disappears immediately on new VSCode window that was opened by other vscode window;Paraphrase
+176670;30;32;same;False;Error message complaining about build task;157756;Creating and running a shell task results in errors in output;Paraphrase
+143012;11;38;same;False;Sometimes command decorations are not aligned;142873;width of decoration is half sized on first render ;Same cause, different symptom
+111148;24;38;same;False;Can't accept suggestion with tab;111119;Tab completion not working;Paraphrase
+121685;239;49;same;False;Terminal doesn't work (insiders, vscode remote Mac to Windows);121665;Latest insider build breaks the ionide extension's terminal integration.;Same cause, different symptom
+121044;51;55;same;False;MacOS Big Sur + oh my zsh + powerline fonts + visual studio code (vscode) terminal settings;120129;Terminal webgl renderer oh-my-posh prompt issues ;Vague
+168305;1999;64;same;False;"Command ""Terminal: Clear"" and Ctrl+Left make cursur jump to bottom";75141;"""Terminal: Clear"" not working as desired";Vague
+110070;15;67;same;False;Integrated terminal hangs whole window if big strings are printed in one go;108317;Freeze and 100% CPU after doing cat binary file in the terminal;Paraphrase
+165115;64;70;same;False;Cannot sign in - Error: Unable to parse decrypted password;130893;error logging in 'writing login information to the keychain failed with error 'not enough memory resources are available to process this com;Questionable gold
+116264;137;75;same;False;Snippets Disable/Enable Functionality (without jumping on each event);109969;Quick input reset scroll position;Questionable gold
+185369;63;76;same;False;Delayed pty host startup can cause terminal service connection state to stay connecting;185365;toggleTerminal may not focus terminal anymore;Same cause, different symptom
+174256;133;98;same;False;@link generates a Windows format path, then displays an error message, when in Dev Containers;162507;Local JSDoc links within remote sources are opened within the context of the host system;Paraphrase
+193161;142;104;same;False;search.action.openEditor show error result;192113;Duplicate Lines In Search Editor;Same cause, different symptom
+129729;119;107;same;False;Do not seem to get any intellisense for profiles on linux;129648;Intellisense for 'workbench.action.terminal.newWithProfile' is missing javascript debugger;Paraphrase
+136366;261;110;same;False;Improve the User Experience of the SCM during refresh ;136049;Git status indicators disappear briefly, e.g., when staging a file;Vague
+178760;513;151;same;False;Shortcut 'Focus Next/Prev Terminal Group' not work after 'Move Terminal Into Panel';173240;"Terminals moved from an editor to the panel don't update ""terminalEditorFocus""";Same cause, different symptom
+168292;197;345;same;False;When pulling new changes, the refresh icon on taskbar does not rotate;168216;[insiders] Git Sync Button at the bottom of the screen does not animate when clicked to sync changes;Paraphrase
+200469;3792;359;same;False;Aux Window: Full screen Terminal Window Input Lag;199762;Aux window: Copied terminal breaks when moved back to main window;Same cause, different symptom
+158814;1022;376;same;False;announce what is in the input box;101183;Edit field in quick picker is inaccessible to screen readers;Vague
+132173;378;609;same;False;"v1.60: ""Auto language select"" feature sets ""CoffeeScript"" language in ""Git commit"" files";132001;.env file is being recognized as a Python file instead of an Environment file even after manually setting it;Same cause, different symptom
+150097;840;729;same;False;"GitLab ""Open in VSCode (SSH)"" no longer functional";149754;Cloning via `vscode://` no longer works with SSH in 1.67;Paraphrase
+123272;6364;748;same;False;Notebook screen cheese;123217;Markdown cells overlapping with content;Vague
+195584;1023;769;same;False;Internal rewrite of task definition causes task error;176670;Error message complaining about build task;Same cause, different symptom
+168511;656;822;same;False;Same named npm scripts in different folders of the same workspace won't run;168378;Restart running task not working - Prevented duplicate task from running;Same cause, different symptom
+142685;2229;865;same;False;Windows: protocol handler opens a new window and not existing window;142666;OAuth flow is broken;Same cause, different symptom
+187628;2033;956;same;False;Auto-generated tasks.json uses incorrect path separator for Linux containers on Windows environment;176155;vscode's some Predefined variables work in wrong way;Same cause, different symptom
+115247;274;988;same;False;getCachedChannel blocks workspace reloading for seconds;105446;Integrated Terminal Lags Intermittently ;Same cause, different symptom
+113422;669;1223;same;False;Focus lost in git integration panel;112621;Source Control input box is frozen when typing CJK characters;Same cause, different symptom
+155973;2662;1920;same;False;Fetching build tasks forever after reload;150055;task running animation spins forever;Same cause, different symptom
+149818;8442;2959;same;False;New File/Folder Input is not active after creation while coming from another input in another app;143968;Unable to rename/create a file when window has no focus.;Paraphrase
+209755;4150;3228;same;False;outline feature error;208923;Outline trying to reveal activeEntry when entry is filtered out;Vague
+198174;4268;4169;same;False;Search input box validation message positioned in correctly;197987;Context view sometimes appear in top left corner;Same cause, different symptom
+117282;8978;6703;same;False;Repeat text in Explorer above Folder and Repo buttons;117237;Repeated messages: No source control provider registered;Paraphrase
+136837;5891;7912;same;False;Git operation hangs due to empty string in $GIT_ASKPASS;136788;Synchronizing changes stays in a loop;Same cause, different symptom
+201271;6440;10160;same;False;Sometimes the code changes not visible on the git icon , unless I restart my vs code.;200636;Incoming/Outgoing section fails for long branch name;Same cause, different symptom
+136958;12809;14097;same;False;Hovering over disabled menu item doesn't keep the menu alive;134701;Chinese characters are duplicated in the pwsh terminal under vscode;Questionable gold
+130647;17525;14290;same;False;the font of code in notebook-markdown;130617;Undo doesn't work in notebook cell;Questionable gold
